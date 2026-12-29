@@ -1,6 +1,6 @@
 # rex-tmux
 
-[![CI](https://github.com/cosgroveb/rex-tmux/actions/workflows/ci.yml/badge.svg)](https://github.com/cosgroveb/rex-tmux/actions/workflows/ci.yml)
+[![CI](https://github.com/cosgroveb/rex-tmux/actions/workflows/ci.yml/badge.svg)](https://github.com/cosgroveb/rex-tmux/actions/workflows/ci.yml)  [Documentation](docs/index.md)
 
 Press **Ctrl-B** then **c** in a shell to open a Rex tab. In tmux, the same
 keys open a tmux window. To open a Rex tab from inside tmux, press

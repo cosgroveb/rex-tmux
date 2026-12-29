@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help test
+.PHONY: help test site
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "; printf "Available targets:\n"} \
@@ -16,3 +16,11 @@ ifdef AMBER_LUA
 else
 	@echo 'Skipping Amber. Set AMBER_LUA to include it.'
 endif
+
+site: $(patsubst docs/%.md,_site/%.html,$(wildcard docs/*.md)) ## Build the documentation in _site with Pandoc
+	cp site/style.css _site/
+
+_site/%.html: docs/%.md site/page.html site/links.lua
+	mkdir -p _site
+	pandoc -f gfm -t html5 --template=site/page.html --lua-filter=site/links.lua \
+		-V "$*" -M pagetitle="$$(sed -n '1s/^# //p' $<)" -o $@ $<

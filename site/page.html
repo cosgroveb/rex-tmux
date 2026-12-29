@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$pagetitle$$if(index)$$else$ · rex-tmux$endif$</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">
+      <svg aria-hidden="true" width="32" height="26" viewBox="0 0 32 26" fill="none">
+        <rect width="32" height="26" rx="5" fill="currentColor"/>
+        <path d="m5 9 4 4-4 4m6 0h5m4-13v18" stroke="var(--page)" stroke-width="2"/>
+      </svg>
+      rex-tmux
+    </a>
+    <a href="https://github.com/cosgroveb/rex-tmux">GitHub ↗</a>
+  </header>
+  <nav aria-label="Documentation">
+    <a href="index.html"$if(index)$ aria-current="page"$endif$>Overview</a>
+    <a href="install.html"$if(install)$ aria-current="page"$endif$>Install</a>
+    <a href="shortcuts.html"$if(shortcuts)$ aria-current="page"$endif$>Shortcuts</a>
+    <a href="configure.html"$if(configure)$ aria-current="page"$endif$>Configure</a>
+    <a href="ssh.html"$if(ssh)$ aria-current="page"$endif$>SSH</a>
+    <a href="options.html"$if(options)$ aria-current="page"$endif$>Options</a>
+  </nav>
+  <main>
+$body$
+  </main>
+</body>
+</html>
