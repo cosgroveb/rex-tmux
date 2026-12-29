@@ -49,9 +49,16 @@ if [[ $1 == manual ]]; then
     mv "$snapshot" config/rex/rex-tmux
     cat > "$config" <<'LUA'
 local plugin = require("rex-tmux")
-local ok, err = pcall(plugin.setup, { leader = "Control+B", rex_leader = "ctrl+b" })
-assert(not ok and tostring(err):find("leader and rex_leader both bind ctrl+b", 1, true), err)
-plugin.setup({ leader = "Left", rex_leader = "Command+Control+B" })
+local ok, err = pcall(plugin.setup, { prefix = "Control+B", force_rex = "ctrl+b" })
+assert(not ok and tostring(err):find("prefix and force_rex both bind ctrl+b", 1, true), err)
+plugin.setup({ prefix = "Left", force_rex = "Command+Control+B" })
+LUA
+    rex config check "$config"
+    cat > "$config" <<'LUA'
+require("rex-tmux").setup({
+  prefix = "ctrl+a",
+  force_rex = "cmd+ctrl+a",
+})
 LUA
     rex config check "$config"
     echo 'require("rex-tmux").setup()' > "$config"
@@ -67,7 +74,7 @@ dofile(os.getenv("AMBER_LUA")).setup({
     root = os.getenv("HOME") .. "/plugins",
     lockfile = os.getenv("HOME") .. "/amber-lock.json",
     auto_update = false,
-    plugins = { { "cosgroveb/rex-tmux", opts = {} } },
+    plugins = { "cosgroveb/rex-tmux" },
 })
 LUA
 fi

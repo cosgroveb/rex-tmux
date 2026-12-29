@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1 tmux jq
+
+      - name: Install Rex 1.0.1 and Amber 0.2.5
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL https://blob.superlogical.com/download/rex/stable/fd6318a2a8b1aeb29f554dc25d55aaaa8febbdb0/rex-linux-amd64.tar.gz -o rex.tar.gz
+          release=https://github.com/rawnly/amber/releases/download/v0.2.5
+          curl -fsSL "$release/amber-linux-amd64" -o amber
+          curl -fsSL "$release/amber-0.2.5.tar.gz" -o amber.tar.gz
+          sha256sum -c <<'EOF'
+          5edbd023e837b88cc376b547ac0c8408091930ba61cb941e5b429da1e22a19ac  rex.tar.gz
+          25139f10d13f7311df4ae543e03e4f270c122a82721a870047a589a5c01f0553  amber
+          54d1dd51e0c53d5ee58a6f27da558c638ad743283fbbafa6bb8b750ce639c520  amber.tar.gz
+          EOF
+          tar xzf rex.tar.gz rex
+          tar xzf amber.tar.gz
+          chmod +x amber
+          echo "$PWD" >> "$GITHUB_PATH"
+          echo "AMBER_LUA=$PWD/amber-0.2.5/amber.lua" >> "$GITHUB_ENV"
+
+      - run: make test

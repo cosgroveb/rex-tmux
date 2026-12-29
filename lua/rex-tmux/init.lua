@@ -1,5 +1,5 @@
-local prefix = { name = "rex_prefix", once = true }
-local M = { mode = prefix.name .. "/" }
+local mode = { name = "rex_prefix", once = true }
+local M = { mode = mode.name .. "/" }
 local configured = false
 
 local function chord(option, value, default)
@@ -74,17 +74,23 @@ function M.setup(opts)
     if opts == nil then opts = {} end
     assert(type(opts) == "table", "rex-tmux options must be a table")
     for key in pairs(opts) do
-        assert(key == "leader" or key == "rex_leader" or key == "passthrough",
-            "unknown rex-tmux option: " .. tostring(key))
+        assert(key == "prefix" or key == "force_rex" or key == "passthrough"
+            or key == "leader" or key == "rex_leader", "unknown rex-tmux option: " .. tostring(key))
+    end
+    local function option(name, alias)
+        local value, previous = opts[name], opts[alias]
+        if value == nil then return previous end
+        assert(previous == nil, "cannot set both " .. alias .. " and " .. name)
+        return value
     end
     local names = program_names(opts.passthrough)
-    local leader = chord("leader", opts.leader, "ctrl+b")
-    local rex_leader = chord("rex_leader", opts.rex_leader, "ctrl+cmd+b")
-    assert(not leader:find("cmd+", 1, true), "leader cannot send Command to the terminal")
-    assert(not leader:find("[CapsLock]", 1, true), "leader cannot send Caps Lock to the terminal")
-    assert(leader ~= rex_leader, "leader and rex_leader both bind " .. leader)
+    local prefix = chord("prefix", option("prefix", "leader"), "ctrl+b")
+    local force_rex = chord("force_rex", option("force_rex", "rex_leader"), "ctrl+cmd+b")
+    assert(not prefix:find("cmd+", 1, true), "prefix cannot send Command to the terminal")
+    assert(not prefix:find("[CapsLock]", 1, true), "prefix cannot send Caps Lock to the terminal")
+    assert(prefix ~= force_rex, "prefix and force_rex both bind " .. prefix)
 
-    local literal = { key = leader }
+    local literal = { key = prefix }
     rex.action {
         name = "route_tmux_prefix",
         title = "Rex or tmux prefix",
@@ -92,17 +98,17 @@ function M.setup(opts)
             if passthrough(ctx, names) then
                 rex.client.queue("pane.send_key", literal)
             else
-                rex.client.queue("client.mode.enter", prefix)
+                rex.client.queue("client.mode.enter", mode)
             end
         end,
     }
-    rex.bind(leader, "route_tmux_prefix")
-    rex.bind(rex_leader, "client.mode.enter", prefix)
-    rex.mode(prefix.name, { exclusive = true })
-    rex.bind(M.mode .. leader, "pane.send_key", literal)
+    rex.bind(prefix, "route_tmux_prefix")
+    rex.bind(force_rex, "client.mode.enter", mode)
+    rex.mode(mode.name, { exclusive = true })
+    rex.bind(M.mode .. prefix, "pane.send_key", literal)
 
     local function bind(key, action, args)
-        if key ~= leader then rex.bind(M.mode .. key, action, args) end
+        if key ~= prefix then rex.bind(M.mode .. key, action, args) end
     end
     bind("c", "client.tab.new")
     bind("n", "client.tab.next")

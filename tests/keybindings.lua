@@ -78,16 +78,20 @@ local function invalid(options, message)
 end
 
 invalid(false, "options")
-invalid({ prefix = "a" }, "prefix")
-invalid({ leader = "ctrl+b", rex_leader = "Control+B" }, "leader")
-invalid({ leader = "ctrl+alt+b", rex_leader = "Option+Control+B" }, "leader")
-invalid({ leader = "ctrl+escape", rex_leader = "ctrl+esc" }, "leader")
-invalid({ leader = "Command+A" }, "leader")
-invalid({ leader = "[CapsLock]" }, "leader")
-invalid({ leader = "ctrl+[CapsLock]" }, "leader")
+invalid({ unknown = "a" }, "unknown rex%-tmux option: unknown")
+invalid({ leader = "ctrl+a", prefix = "ctrl+a" }, "leader and prefix")
+invalid({ rex_leader = "ctrl+a", force_rex = "ctrl+b" }, "rex_leader and force_rex")
+invalid({ leader = false }, "prefix")
+invalid({ rex_leader = false }, "force_rex")
+invalid({ prefix = "ctrl+b", force_rex = "Control+B" }, "prefix")
+invalid({ prefix = "ctrl+alt+b", force_rex = "Option+Control+B" }, "prefix")
+invalid({ prefix = "ctrl+escape", force_rex = "ctrl+esc" }, "prefix")
+invalid({ prefix = "Command+A" }, "prefix")
+invalid({ prefix = "[CapsLock]" }, "prefix")
+invalid({ prefix = "ctrl+[CapsLock]" }, "prefix")
 for _, key in ipairs({ false, {}, "", " ", "ctrl", "ctrl+unknown", "copy/a", "a>b", "a>>" }) do
-    invalid({ leader = key }, "leader")
-    invalid({ rex_leader = key }, "rex_leader")
+    invalid({ prefix = key }, "prefix")
+    invalid({ force_rex = key }, "force_rex")
 end
 for _, names in ipairs({ false, "ssh", { 42 }, { " " }, { ssh = true }, { [2] = "ssh" } }) do
     invalid({ passthrough = names }, "passthrough")
@@ -95,12 +99,12 @@ end
 
 for _, key in ipairs({ "ctrl+/", ">" }) do
     local module, client = fixture()
-    module.setup({ leader = key })
+    module.setup({ prefix = key })
     assert(client.press(module.mode .. key, "pane.send_key").key == key)
 end
 for _, key in ipairs({ "[CapsLock]", "ctrl+[CapsLock]", "ctrl+>" }) do
     local module, client = fixture()
-    module.setup({ rex_leader = key })
+    module.setup({ force_rex = key })
     assert(client.press(key, "client.mode.enter").once)
 end
 
@@ -181,7 +185,7 @@ pane.foreground.name, record.owner.name = "sh", "sh"
 shared(enter)
 
 local custom, client = fixture()
-custom.setup({ leader = "ctrl+a", rex_leader = "ctrl+cmd+a", passthrough = { "custom.launcher" } })
+custom.setup({ prefix = "ctrl+a", force_rex = "ctrl+cmd+a", passthrough = { "custom.launcher" } })
 client.foreground = { name = "custom.launcher", pid = 20 }
 assert(client.press("ctrl+a", send).key == "ctrl+a")
 assert(client.keys["ctrl+cmd+a"].action == enter)
@@ -191,8 +195,18 @@ client.foreground.name = "custom-launcher"
 client.press("ctrl+a", enter)
 assert(not client.keys["ctrl+b"])
 
+local legacy = { leader = "ctrl+a", rex_leader = "ctrl+cmd+a", passthrough = { "ssh" } }
+for _, options in ipairs({ legacy, setmetatable({}, { __index = legacy }) }) do
+    local plugin, old = fixture()
+    plugin.setup(options)
+    old.foreground = { name = "ssh", pid = 20 }
+    assert(old.press("ctrl+a", send).key == "ctrl+a")
+    assert(old.press(mode .. "ctrl+a", send).key == "ctrl+a")
+    assert(old.press("ctrl+cmd+a", enter).once)
+end
+
 local arrows, other = fixture()
-arrows.setup({ leader = "Left", rex_leader = "ctrl+b" })
+arrows.setup({ prefix = "Left", force_rex = "ctrl+b" })
 assert(other.press(mode .. "left", send).key == "left")
 local count = 0
 for _, binding in ipairs(rex.bindings()) do
