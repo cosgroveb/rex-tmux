@@ -37,7 +37,7 @@ rex config reload
 amber install
 ```
 
-### Clutch (untested)
+### Clutch
 
 Add rex-tmux to your [Clutch](https://github.com/kevinswiber/clutch.rex) plugins.
 

@@ -1,8 +1,7 @@
 # How to install rex-tmux
 
 Install rex-tmux on the machine where Rex loads your shortcuts.
-If you use a plugin manager, skip to [Amber](#amber) or [Clutch](#clutch-untested).
-We test the direct install and Amber in [CI](https://github.com/cosgroveb/rex-tmux/actions/workflows/ci.yml).
+If you use a plugin manager, skip to [Amber](#amber) or [Clutch](#clutch).
 
 On macOS, your [Rex configuration directory](https://www.superlogical.com/rex/docs/customize/config#file-location)
 is `$XDG_CONFIG_HOME/rex` or `~/.config/rex` if you haven't set
@@ -50,7 +49,7 @@ is `$XDG_CONFIG_HOME/rex` or `~/.config/rex` if you haven't set
    rex config reload && amber install
    ```
 
-## Clutch (untested)
+## Clutch
 
 1. If [Clutch](https://github.com/kevinswiber/clutch.rex) imports
    `plugins`, save this file as `plugins/rex-tmux.lua` under your Rex
